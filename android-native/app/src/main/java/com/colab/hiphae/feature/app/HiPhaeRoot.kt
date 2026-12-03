@@ -67,7 +67,7 @@ class HiPhaeViewModel(private val repo:HiPhaeRepository=HiPhaeRepository()):View
 @Composable private fun Dashboard(s:UiState,refresh:()->Unit,signOut:()->Unit) {
  var tab by remember { mutableStateOf(Tab.Home) }
  val icons=listOf(Icons.Outlined.Home,Icons.Outlined.FavoriteBorder,Icons.Outlined.Shield,Icons.Outlined.CardGiftcard,Icons.Outlined.Menu)
- Scaffold(bottomBar={NavigationBar { Tab.entries.forEachIndexed { i,t -> NavigationBarItem(tab==t,{tab=t},{Icon(icons[i],t.title)},{Text(t.title)}) } }}) { pad ->
+ Scaffold(bottomBar={NavigationBar { Tab.entries.forEachIndexed { i,t -> NavigationBarItem(selected=tab==t,onClick={tab=t},icon={Icon(icons[i],contentDescription=t.title)},label={Text(t.title)}) } }}) { pad ->
   Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(22.dp)) {
    Text("HiPhae",style=MaterialTheme.typography.headlineLarge); Text("THE HYPHAE NETWORK",color=MaterialTheme.colorScheme.primary)
    Spacer(Modifier.height(24.dp)); Text(when(tab){Tab.Home->"Your family ecosystem";Tab.Health->"Family health";Tab.Vault->"The Vault";Tab.Rewards->"Family rewards";Tab.More->"More from HiPhae"},style=MaterialTheme.typography.headlineSmall)
