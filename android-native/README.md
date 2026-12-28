@@ -1,16 +1,43 @@
 # HiPhae Native Android — Stage 1A
-This is the native Kotlin/Jetpack Compose Android app. The existing Expo prototype at repository root is preserved.
+
+This is the native Kotlin/Jetpack Compose Android application. The existing Expo prototype at repository root is preserved.
+
 ## Requirements
-Android Studio, Android SDK 36, JDK 17, Gradle 8.13+.
+- Android Studio
+- Android SDK 36
+- JDK 17
+- Gradle 8.13+
+
 ## Supabase setup
-Add to user-level ~/.gradle/gradle.properties (never commit credentials):
-SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-Apply ../supabase/migrations/202612040001_hiphae_stage1a_auth_family.sql in a NEW Supabase development project.
-Never use a service-role key in the Android app.
+Add these properties to your user-level ~/.gradle/gradle.properties (never commit credentials):
+- SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+- SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+
+Apply the existing family foundation migration in a NEW development Supabase project. The Marketplace SQL under ../supabase/design/ is a design proposal only; do not apply it as a migration.
+
+Never use a service-role key in the Android application.
+
 ## Run
 Open android-native in Android Studio, sync Gradle and run on an emulator/device.
-## Included
-Email/password signup/signin, verification-aware signup message, session check, family creation, family listing from Supabase, five-tab shell, basic validation unit tests.
+
+## Stage 1A included
+- Email/password signup and sign-in
+- Verification-aware sign-up message and session check
+- Family creation using the atomic database RPC
+- Live family list on the dashboard
+- Existing Home, Health, Vault, Rewards and More navigation preserved
+- Marketplace navigation destination with category discovery shell
+- Basic authentication validation unit tests
+
+## Marketplace status
+The Marketplace screen is a UI foundation only. It does not yet load a live catalogue, create carts/orders, process payments, or complete insurance sales. See:
+- ../docs/marketplace-architecture.md
+- ../docs/stage-1a-1b-marketplace-roadmap.md
+- ../supabase/design/marketplace_stage1b_schema.sql
+- ../admin-portal/README.md
+
 ## Not yet included
-Invitations, per-person health sharing authorization, health records, vault storage/OCR, insurance workflows. Migration/build/tests have not been run here; verify against a disposable project before using real data.
+Vendor registration/verification, invitations, individual health-data sharing authorization, live marketplace catalogue, cart/checkout, payment integrations, admin portal runtime, medical records, vault storage/OCR and insurance partner workflows.
+
+## Verification status
+The Marketplace navigation and architecture files have been committed to the Stage 1A development branch. Android build, unit tests and SQL execution must pass in CI/development environments before release. The marketplace SQL is not an applied migration and intentionally has no client grants or RLS policies yet; these must be designed and tested before exposing any marketplace tables through the Data API.
