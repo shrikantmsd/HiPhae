@@ -1,6 +1,7 @@
 package com.colab.hiphae.feature.app
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -14,8 +15,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.colab.hiphae.core.data.*
 import kotlinx.coroutines.launch
-
-private enum class Tab(val title:String) { Home("Home"),Health("Health"),Vault("Vault"),Rewards("Rewards"),More("More") }
+private enum class Tab(val title:String) { Home("Home"),Health("Health"),Marketplace("Market"),Vault("Vault"),Rewards("Rewards"),More("More") }
 data class UiState(val busy:Boolean=false,val signedIn:Boolean=false,val needsFamily:Boolean=false,val families:List<FamilyDto> = emptyList(),val error:String?=null)
 class HiPhaeViewModel(private val repo:HiPhaeRepository=HiPhaeRepository()):ViewModel() {
  var ui by mutableStateOf(UiState()); private set
@@ -66,15 +66,36 @@ class HiPhaeViewModel(private val repo:HiPhaeRepository=HiPhaeRepository()):View
 }
 @Composable private fun Dashboard(s:UiState,refresh:()->Unit,signOut:()->Unit) {
  var tab by remember { mutableStateOf(Tab.Home) }
- val icons=listOf(Icons.Outlined.Home,Icons.Outlined.FavoriteBorder,Icons.Outlined.Shield,Icons.Outlined.CardGiftcard,Icons.Outlined.Menu)
+ val icons=listOf(Icons.Outlined.Home,Icons.Outlined.FavoriteBorder,Icons.Outlined.ShoppingBag,Icons.Outlined.Shield,Icons.Outlined.CardGiftcard,Icons.Outlined.Menu)
  Scaffold(bottomBar={NavigationBar { Tab.entries.forEachIndexed { i,t -> NavigationBarItem(selected=tab==t,onClick={tab=t},icon={Icon(icons[i],contentDescription=t.title)},label={Text(t.title)}) } }}) { pad ->
   Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(22.dp)) {
    Text("HiPhae",style=MaterialTheme.typography.headlineLarge); Text("THE HYPHAE NETWORK",color=MaterialTheme.colorScheme.primary)
-   Spacer(Modifier.height(24.dp)); Text(when(tab){Tab.Home->"Your family ecosystem";Tab.Health->"Family health";Tab.Vault->"The Vault";Tab.Rewards->"Family rewards";Tab.More->"More from HiPhae"},style=MaterialTheme.typography.headlineSmall)
-   Spacer(Modifier.height(12.dp))
-   if(tab==Tab.Home) Card(Modifier.fillMaxWidth()){Column(Modifier.padding(18.dp)){Text("Connected family spaces",style=MaterialTheme.typography.titleMedium);s.families.forEach{Text("• "+it.name,Modifier.padding(top=8.dp))}}}
-   else Text(when(tab){Tab.Health->"Health profiles, appointments and medications.";Tab.Vault->"Secure documents, policies, invoices and reports.";Tab.Rewards->"Wellness activities and family achievements.";Tab.More->"Family settings, privacy and integrations.";else->""},color=MaterialTheme.colorScheme.onSurfaceVariant)
-   Spacer(Modifier.height(18.dp)); OutlinedButton(onClick=refresh){Text("Refresh dashboard")}; TextButton(onClick=signOut){Text("Sign out")}
+   Spacer(Modifier.height(24.dp))
+   when(tab) {
+    Tab.Home -> { Text("Your family ecosystem",style=MaterialTheme.typography.headlineSmall); Spacer(Modifier.height(12.dp)); Card(Modifier.fillMaxWidth()){Column(Modifier.padding(18.dp)){Text("Connected family spaces",style=MaterialTheme.typography.titleMedium);s.families.forEach{Text("• "+it.name,Modifier.padding(top=8.dp))}}}; Spacer(Modifier.height(18.dp)); OutlinedButton(onClick=refresh){Text("Refresh dashboard")} }
+    Tab.Health -> { Text("Family health",style=MaterialTheme.typography.headlineSmall); Text("Health profiles, appointments and medications.",color=MaterialTheme.colorScheme.onSurfaceVariant) }
+    Tab.Marketplace -> MarketplaceScreen()
+    Tab.Vault -> { Text("The Vault",style=MaterialTheme.typography.headlineSmall); Text("Secure documents, policies, invoices and reports.",color=MaterialTheme.colorScheme.onSurfaceVariant) }
+    Tab.Rewards -> { Text("Family rewards",style=MaterialTheme.typography.headlineSmall); Text("Wellness activities and family achievements.",color=MaterialTheme.colorScheme.onSurfaceVariant) }
+    Tab.More -> { Text("More from HiPhae",style=MaterialTheme.typography.headlineSmall); Text("Family settings, privacy and integrations.",color=MaterialTheme.colorScheme.onSurfaceVariant) }
+   }
+   Spacer(Modifier.height(18.dp)); TextButton(onClick=signOut){Text("Sign out")}
   }
  }
+}
+@Composable private fun MarketplaceScreen() {
+ val categories=listOf("All","Insurance","Medical devices","Diagnostics","Home care","Wellness")
+ var selected by remember { mutableStateOf("All") }
+ Text("Marketplace",style=MaterialTheme.typography.headlineSmall)
+ Text("Products and services for every stage of family health.",color=MaterialTheme.colorScheme.onSurfaceVariant)
+ Spacer(Modifier.height(16.dp))
+ Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+  categories.forEach { category -> FilterChip(selected=selected==category,onClick={selected=category},label={Text(category)}) }
+ }
+ Spacer(Modifier.height(16.dp)); Text("Explore categories",style=MaterialTheme.typography.titleMedium)
+ val tiles=listOf("Insurance" to "Health, family and senior-care protection","Medical devices" to "Monitoring devices and home diagnostics","Diagnostics" to "Lab tests and home sample collection","Home care" to "Equipment rentals and care services","Wellness" to "Preventive health and wellness products")
+ tiles.filter { selected=="All" || it.first==selected }.forEach { (title,description) ->
+  Card(Modifier.fillMaxWidth().padding(bottom=10.dp)) { Column(Modifier.padding(16.dp)) { Text(title,style=MaterialTheme.typography.titleMedium); Text(description,color=MaterialTheme.colorScheme.onSurfaceVariant); Text("Partner and product listings will appear here.",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary) } }
+ }
+ Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { Text("Trusted partner marketplace",style=MaterialTheme.typography.titleMedium); Text("Verified businesses and eligible individual providers, with platform checkout or direct vendor payment where permitted.",color=MaterialTheme.colorScheme.onSurfaceVariant) } }
 }
